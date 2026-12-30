@@ -1,7 +1,7 @@
 /**
  * Supported chains: display units, data API and explorer links.
  * Bitcoin and Litecoin use the same Esplora-style API (mempool.space / litecoinspace.org),
- * Ethereum uses Blockscout.
+ * Ethereum uses Blockscout and Nano the JSON-RPC of a public node.
  */
 export const CHAINS = {
 	btc: {
@@ -64,6 +64,22 @@ export const CHAINS = {
 				name: 'Etherscan',
 				address: (a) => `https://etherscan.io/address/${a}`,
 				tx: (id) => `https://etherscan.io/tx/${id}`
+			}
+		]
+	},
+	nano: {
+		id: 'nano',
+		name: 'Nano',
+		symbol: 'XNO',
+		decimals: 30,
+		displayDecimals: 6,
+		kind: 'nano',
+		api: 'https://rainstorm.city/api',
+		explorers: [
+			{
+				name: 'Nanexplorer',
+				address: (a) => `https://nanexplorer.com/nano/accounts/${a}`,
+				tx: (id) => `https://nanexplorer.com/nano/blocks/${id}`
 			}
 		]
 	}

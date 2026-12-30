@@ -36,7 +36,7 @@ export default {
 			'Look up a Telegram username: account type (channel, group, bot, user), name, bio, subscribers or members and latest channel posts. Requires the Python backend.',
 		'crypto.name': 'Crypto Tracer',
 		'crypto.description':
-			'Detect and validate a Bitcoin, Litecoin or Ethereum address, then trace its balance, totals and latest transactions, following counterparties with one click.',
+			'Detect and validate a Bitcoin, Litecoin, Ethereum or Nano address, then trace its balance, totals and latest transactions, following counterparties with one click.',
 		'github.name': 'GitHub OSINT',
 		'github.description':
 			'Investigate a GitHub user: profile, repositories and top languages, organizations, emails leaked in public commits, SSH and GPG keys.',
@@ -106,7 +106,7 @@ export default {
 			'Cerca uno username Telegram: tipo di account (canale, gruppo, bot, utente), nome, bio, iscritti o membri e ultimi post del canale. Richiede il backend Python.',
 		'crypto.name': 'Tracciamento Crypto',
 		'crypto.description':
-			'Rileva e verifica un indirizzo Bitcoin, Litecoin o Ethereum, poi traccia saldo, totali e ultime transazioni, seguendo le controparti con un clic.',
+			'Rileva e verifica un indirizzo Bitcoin, Litecoin, Ethereum o Nano, poi traccia saldo, totali e ultime transazioni, seguendo le controparti con un clic.',
 		'github.name': 'GitHub OSINT',
 		'github.description':
 			'Indaga su un utente GitHub: profilo, repository e linguaggi principali, organizzazioni, email esposte nei commit pubblici, chiavi SSH e GPG.',
@@ -176,7 +176,7 @@ export default {
 			"Recherchez un nom d'utilisateur Telegram : type de compte (canal, groupe, bot, utilisateur), nom, bio, abonnés ou membres et derniers messages du canal. Nécessite le backend Python.",
 		'crypto.name': 'Traceur Crypto',
 		'crypto.description':
-			'Détectez et validez une adresse Bitcoin, Litecoin ou Ethereum, puis tracez son solde, ses totaux et ses dernières transactions, en suivant les contreparties en un clic.',
+			'Détectez et validez une adresse Bitcoin, Litecoin, Ethereum ou Nano, puis tracez son solde, ses totaux et ses dernières transactions, en suivant les contreparties en un clic.',
 		'github.name': 'GitHub OSINT',
 		'github.description':
 			'Enquêtez sur un utilisateur GitHub : profil, dépôts et langages principaux, organisations, e-mails exposés dans les commits publics, clés SSH et GPG.',
@@ -246,7 +246,7 @@ export default {
 			'Telegram のユーザー名を検索します: アカウント種別 (チャンネル、グループ、ボット、ユーザー)、名前、自己紹介、購読者数またはメンバー数、チャンネルの最新投稿。Python バックエンドが必要です。',
 		'crypto.name': '暗号資産トレーサー',
 		'crypto.description':
-			'Bitcoin、Litecoin、Ethereum のアドレスを検出・検証し、残高、合計、最新のトランザクションを追跡します。取引相手もワンクリックでたどれます。',
+			'Bitcoin、Litecoin、Ethereum、Nano のアドレスを検出・検証し、残高、合計、最新のトランザクションを追跡します。取引相手もワンクリックでたどれます。',
 		'github.name': 'GitHub OSINT',
 		'github.description':
 			'GitHub ユーザーを調査します: プロフィール、リポジトリと主な言語、Organization、公開コミットで漏えいしたメールアドレス、SSH・GPG 鍵。',

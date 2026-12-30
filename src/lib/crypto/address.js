@@ -1,4 +1,4 @@
-import { keccak } from 'hash-wasm';
+import { blake2b, keccak } from 'hash-wasm';
 import { base58CheckDecode } from './base58.js';
 import { decodeSegwit } from './bech32.js';
 import { t } from '$lib/i18n/i18n.svelte.js';
@@ -12,6 +12,9 @@ const BASE58_VERSIONS = {
 };
 
 const SEGWIT_PREFIXES = { bc: 'btc', ltc: 'ltc' };
+
+/** Nano's base32 alphabet (no 0, 2, l, v). */
+const NANO_ALPHABET = '13456789abcdefghijkmnopqrstuwxyz';
 
 /** @param {{ version: number, program: number[] }} segwit */
 function segwitType({ version, program }) {
@@ -33,7 +36,7 @@ export function typeLabel(type) {
 
 /**
  * Display label of a checksum verdict in the current language.
- * @param {'eip55' | 'none' | 'bech32' | 'bech32m' | 'base58check'} kind
+ * @param {'eip55' | 'none' | 'bech32' | 'bech32m' | 'base58check' | 'blake2b'} kind
  */
 export function checksumLabel(kind) {
 	return t(`crypto.checksum.${kind}`);
@@ -41,7 +44,7 @@ export function checksumLabel(kind) {
 
 /**
  * Successful analysis result, with labels in the current language.
- * @param {{ chain: string, address: string, type: string, checksumKind: 'eip55' | 'none' | 'bech32' | 'bech32m' | 'base58check' }} result
+ * @param {{ chain: string, address: string, type: string, checksumKind: 'eip55' | 'none' | 'bech32' | 'bech32m' | 'base58check' | 'blake2b' }} result
  */
 function detected(result) {
 	return {
@@ -67,15 +70,39 @@ export async function isValidEip55(address) {
 }
 
 /**
+ * Verifies the checksum of a Nano account: the last 8 characters encode the first 5 bytes of
+ * Blake2b(public key), in reverse byte order.
+ * @param {string} body the 60 characters after `nano_` (or `xrb_`), lower case
+ */
+export async function isValidNanoChecksum(body) {
+	let bits = '';
+	for (const char of body) {
+		const value = NANO_ALPHABET.indexOf(char);
+		if (value < 0) return false;
+		bits += value.toString(2).padStart(5, '0');
+	}
+	// 4 padding bits, the 256-bit public key, then the 40-bit checksum.
+	if (!bits.startsWith('0000')) return false;
+	const bytes = (/** @type {string} */ from, /** @type {number} */ count) =>
+		Uint8Array.from({ length: count }, (_, i) =>
+			parseInt(bits.slice(from + i * 8, from + i * 8 + 8), 2)
+		);
+	const key = bytes(4, 32);
+	const checksum = bytes(260, 5).reverse();
+	const expected = await blake2b(key, 40);
+	return [...checksum].map((byte) => byte.toString(16).padStart(2, '0')).join('') === expected;
+}
+
+/**
  * Detects the chain and type of a wallet address and verifies its checksum
- * (Base58Check, Bech32/Bech32m or EIP-55).
+ * (Base58Check, Bech32/Bech32m, EIP-55 or Nano's Blake2b).
  * @param {string} raw
- * @returns {Promise<{ ok: true, chain: 'btc' | 'ltc' | 'eth', address: string, type: string, typeLabel: string, checksumKind: 'eip55' | 'none' | 'bech32' | 'bech32m' | 'base58check', checksum: string } | { ok: false, error: string }>}
+ * @returns {Promise<{ ok: true, chain: 'btc' | 'ltc' | 'eth' | 'nano', address: string, type: string, typeLabel: string, checksumKind: 'eip55' | 'none' | 'bech32' | 'bech32m' | 'base58check' | 'blake2b', checksum: string } | { ok: false, error: string }>}
  */
 export async function analyzeAddress(raw) {
 	const input = raw
 		.trim()
-		.replace(/^(bitcoin|litecoin|ethereum):/i, '')
+		.replace(/^(bitcoin|litecoin|ethereum|nano):/i, '')
 		.replace(/[?@].*$/, '');
 	if (!input) return { ok: false, error: t('crypto.error.empty') };
 
@@ -90,6 +117,17 @@ export async function analyzeAddress(raw) {
 			address: input,
 			type: 'account',
 			checksumKind: mixed ? 'eip55' : 'none'
+		});
+	}
+
+	const nano = input.toLowerCase().match(/^(?:nano|xrb)_([13][13-9a-km-uw-z]{59})$/);
+	if (nano) {
+		if (!(await isValidNanoChecksum(nano[1]))) return { ok: false, error: t('crypto.error.nano') };
+		return detected({
+			chain: 'nano',
+			address: `nano_${nano[1]}`,
+			type: 'nano',
+			checksumKind: 'blake2b'
 		});
 	}
 

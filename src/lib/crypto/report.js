@@ -10,7 +10,7 @@ const SHOWN_COUNTERPARTIES = 3;
  * Builds the exported report of the Crypto Tracer page. Every loaded transaction is
  * exported, not only the ones shown on the page.
  * @param {{
- *   target: { chain: 'btc' | 'ltc' | 'eth', address: string, type: string, checksumKind: 'eip55' | 'none' | 'bech32' | 'bech32m' | 'base58check' },
+ *   target: { chain: 'btc' | 'ltc' | 'eth' | 'nano', address: string, type: string, checksumKind: 'eip55' | 'none' | 'bech32' | 'bech32m' | 'base58check' | 'blake2b' },
  *   chain: typeof import('./chains.js').CHAINS.btc,
  *   data: Awaited<ReturnType<typeof import('./trace.js').traceAddress>> | null,
  *   error: string

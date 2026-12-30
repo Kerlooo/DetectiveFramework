@@ -14,7 +14,7 @@ export function formatUtc(date) {
 
 /**
  * Rows describing what was detected from the address alone.
- * @param {{ type: string, checksumKind: 'eip55' | 'none' | 'bech32' | 'bech32m' | 'base58check' }} target
+ * @param {{ type: string, checksumKind: 'eip55' | 'none' | 'bech32' | 'bech32m' | 'base58check' | 'blake2b' }} target
  * @param {{ name: string }} chain
  */
 export function detectionRows(target, chain) {
