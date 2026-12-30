@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyzeAddress, isValidEip55 } from './address.js';
+import { analyzeAddress, isValidEip55, isValidNanoChecksum } from './address.js';
 
 describe('analyzeAddress', () => {
 	it.each([
@@ -12,7 +12,9 @@ describe('analyzeAddress', () => {
 		['MMhrNxMbivRqAHUrt43zkAmtptqL9JCPu1', 'ltc', 'p2sh'],
 		['ltc1q6vy2wem8r5eygwe4dlujj76fvv8pd2wdgzyfcn', 'ltc', 'p2wpkh'],
 		['0xde0B295669a9FD93d5F28D9Ec85E40f4cb697BAe', 'eth', 'account'],
-		['0xde0b295669a9fd93d5f28d9ec85e40f4cb697bae', 'eth', 'account']
+		['0xde0b295669a9fd93d5f28d9ec85e40f4cb697bae', 'eth', 'account'],
+		['nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3', 'nano', 'nano'],
+		['nano_11131a3ia3a81w61k4id3i8iw5ri46b3871o4rdji8at5eg3t9izij86w3hz', 'nano', 'nano']
 	])('detects %s', async (address, chain, type) => {
 		const result = await analyzeAddress(`  ${address} `);
 		expect(result).toMatchObject({ ok: true, chain, type });
@@ -56,6 +58,35 @@ describe('analyzeAddress', () => {
 		expect((await analyzeAddress('hello')).ok).toBe(false);
 		expect((await analyzeAddress('')).ok).toBe(false);
 	});
+
+	it('normalizes Nano addresses and strips the nano: scheme', async () => {
+		const genesis = 'nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3';
+		expect(await analyzeAddress(genesis.replace('nano_', 'xrb_'))).toMatchObject({
+			ok: true,
+			chain: 'nano',
+			address: genesis,
+			checksumKind: 'blake2b'
+		});
+		expect(await analyzeAddress(genesis.toUpperCase())).toMatchObject({
+			ok: true,
+			address: genesis
+		});
+		expect(
+			await analyzeAddress(`nano:${genesis}?amount=1000000000000000000000000000000`)
+		).toMatchObject({ ok: true, address: genesis });
+	});
+
+	it('rejects Nano addresses with a typo', async () => {
+		// One character of the public key changed (r -> 7), then two checksum characters swapped.
+		const typo = await analyzeAddress(
+			'nano_3t6k35gi95xu6te7gt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3'
+		);
+		expect(typo).toMatchObject({ ok: false });
+		expect(typo.ok === false && typo.error).toMatch(/Nano/);
+		expect(
+			(await analyzeAddress('nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuorh3')).ok
+		).toBe(false);
+	});
 });
 
 describe('isValidEip55', () => {
@@ -63,5 +94,20 @@ describe('isValidEip55', () => {
 		expect(await isValidEip55('0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed')).toBe(true);
 		expect(await isValidEip55('0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359')).toBe(true);
 		expect(await isValidEip55('0x5aaeb6053F3E94C9b9A09f33669435E7Ef1BeAed')).toBe(false);
+	});
+});
+
+describe('isValidNanoChecksum', () => {
+	it('checks the Blake2b checksum and the padding bits', async () => {
+		expect(
+			await isValidNanoChecksum('3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3')
+		).toBe(true);
+		expect(
+			await isValidNanoChecksum('3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr4')
+		).toBe(false);
+		// '0' is not in Nano's alphabet.
+		expect(
+			await isValidNanoChecksum('3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr0')
+		).toBe(false);
 	});
 });

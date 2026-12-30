@@ -18,7 +18,7 @@
 	let input = $state('');
 	let busy = $state(false);
 	let error = $state('');
-	/** @type {{ chain: 'btc' | 'ltc' | 'eth', address: string, type: string, typeLabel: string, checksumKind: 'eip55' | 'none' | 'bech32' | 'bech32m' | 'base58check', checksum: string } | null} */
+	/** @type {{ chain: 'btc' | 'ltc' | 'eth' | 'nano', address: string, type: string, typeLabel: string, checksumKind: 'eip55' | 'none' | 'bech32' | 'bech32m' | 'base58check' | 'blake2b', checksum: string } | null} */
 	let target = $state(null);
 	/** @type {Awaited<ReturnType<typeof traceAddress>> | null} */
 	let data = $state(null);

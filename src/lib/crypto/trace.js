@@ -1,5 +1,6 @@
 import { CHAINS } from './chains.js';
 import { fetchEvmAddress } from './evm.js';
+import { fetchNanoAddress } from './nano.js';
 import { fetchUtxoAddress } from './utxo.js';
 
 /**
@@ -20,7 +21,7 @@ export function activityRange(txs, txCount) {
 
 /**
  * Loads the on-chain data of an address already checked by analyzeAddress().
- * @param {{ chain: 'btc' | 'ltc' | 'eth', address: string }} target
+ * @param {{ chain: 'btc' | 'ltc' | 'eth' | 'nano', address: string }} target
  * @param {{ signal?: AbortSignal, fetch?: typeof fetch }} [options]
  */
 export async function traceAddress(target, options = {}) {
@@ -28,6 +29,8 @@ export async function traceAddress(target, options = {}) {
 	const data =
 		chain.kind === 'evm'
 			? await fetchEvmAddress(chain, target.address, options)
-			: await fetchUtxoAddress(chain, target.address, options);
+			: chain.kind === 'nano'
+				? await fetchNanoAddress(chain, target.address, options)
+				: await fetchUtxoAddress(chain, target.address, options);
 	return { ...data, ...activityRange(data.txs, data.txCount) };
 }

@@ -18,7 +18,7 @@ export class FetchError extends Error {
  * `parse` reads the body of a successful response.
  * @template T
  * @param {string} url
- * @param {{ signal?: AbortSignal, timeoutMs?: number, headers?: Record<string, string>, allowNotFound?: boolean, fetch?: typeof fetch }} options
+ * @param {{ signal?: AbortSignal, timeoutMs?: number, method?: string, body?: string, headers?: Record<string, string>, allowNotFound?: boolean, fetch?: typeof fetch }} options
  * @param {string} accept
  * @param {(response: Response) => Promise<T>} parse
  * @returns {Promise<T | null>}
@@ -27,6 +27,8 @@ async function request(url, options, accept, parse) {
 	const {
 		signal,
 		timeoutMs = 15000,
+		method,
+		body,
 		headers,
 		allowNotFound = false,
 		fetch: fetchFn = fetch
@@ -37,7 +39,12 @@ async function request(url, options, accept, parse) {
 
 	let response;
 	try {
-		response = await fetchFn(url, { signal: combined, headers: { accept, ...headers } });
+		response = await fetchFn(url, {
+			signal: combined,
+			method,
+			body,
+			headers: { accept, ...headers }
+		});
 	} catch (error) {
 		if (signal?.aborted) throw error;
 		if (timeout.aborted) throw new FetchError(t('common.timeout', { host }));
@@ -62,8 +69,9 @@ async function request(url, options, accept, parse) {
 /**
  * Fetches a JSON document from a third-party API.
  * Returns `null` on 404 when `allowNotFound` is set, since many lookups use 404 for "no result".
+ * `method` and `body` are for JSON-RPC style APIs that answer a POST.
  * @param {string} url
- * @param {{ signal?: AbortSignal, timeoutMs?: number, headers?: Record<string, string>, allowNotFound?: boolean, fetch?: typeof fetch }} [options]
+ * @param {{ signal?: AbortSignal, timeoutMs?: number, method?: string, body?: string, headers?: Record<string, string>, allowNotFound?: boolean, fetch?: typeof fetch }} [options]
  */
 export function fetchJson(url, options = {}) {
 	return request(url, options, 'application/json', (response) => response.json());
